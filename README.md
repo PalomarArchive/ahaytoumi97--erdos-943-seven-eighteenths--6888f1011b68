@@ -1,11 +1,16 @@
 # Erdős Problem 943: the bound $r(n) \ll n^{7/18 + \varepsilon}$ in Lean 4
 
 This repository proves an unconditional upper bound for the number of ways to write $n$ as a
-sum of two powerful numbers. The proof is complete: it has no `sorry`, no unproved assumption
-and no new axiom. It builds with Lean v4.36.0 and Mathlib v4.36.0 without errors or warnings.
+sum of two powerful numbers. It also proves three related results: the conjecture under the
+truncated Vojta inequality, Wigert's divisor bound, and an unconditional lower bound. See
+[Further results](#further-results). The proofs have no `sorry` and no new axiom. The only
+unproved assumptions are the Vojta hypotheses, and the conditional theorems take them as explicit
+arguments. The repository builds with Lean v4.36.0 and Mathlib v4.36.0 without errors or
+warnings.
 
-> **Erdős Problem 943 remains open.** This repository proves a weaker bound. It does not prove
-> the conjecture $r(n) = n^{o(1)}$. See [Status](#status).
+> **Erdős Problem 943 remains open.** This repository proves a weaker bound, and the conjecture
+> only under an open hypothesis. It does not prove the conjecture $r(n) = n^{o(1)}$. See
+> [Status](#status).
 
 ## The theorem
 
@@ -42,6 +47,53 @@ Notes:
 - The proof is elementary. It uses divisor bounds, a hyperbola split and finite Fourier
   analysis. It uses no Weil bound.
 
+## Further results
+
+All names are in the namespace `Erdos943`. `Challenge.lean` and `Solution.lean` state only the
+$7/18$ bound. The results below are theorems of the library, outside the Challenge.
+
+**The conjecture under the truncated Vojta inequality** (`Vojta.lean`). The hypothesis
+`TruncatedVojta` is the truncated Vojta inequality for $(\mathbb{P}^1)^k$ marked at
+$0, 1, \infty$, for rational points in $(0, 1)^k$, with a nonzero polynomial as exceptional
+set. This is Conjecture 2.3 of Vojta, *A more general abc conjecture* (IMRN 1998), for this
+variety. It is open. Under it, the statement of `erdos_943` holds:
+
+```lean
+theorem erdos_943_of_truncatedVojta (h : TruncatedVojta) :
+    ∃ (o : ℕ → ℝ), o =o[atTop] (1 : ℕ → ℝ) ∧
+      ∀ᶠ n in atTop, (sumRep {n | Powerful n} n) ≤ (n : ℝ)^(o n)
+```
+
+The argument follows the proof of Theorem A of the preprint
+[hexagon:2612.01710](https://hexagonmath.org/pdf/2612.01710v1), which is labelled as primarily
+AI-generated. With a rate in the hypothesis (`TruncatedVojtaWith C b`, with
+$C(\ell) \le e^{A \ell}$ and $\log b(\ell) \le e^{A \ell}$ for all large $\ell$),
+`sumRep_le_rpow_div_log_log_of_truncatedVojtaWith` gives
+$r(n) \le n^{(A + 4 \log 2 + \delta) / \log \log n}$ for every $\delta > 0$ and all large $n$.
+This growth condition is our own. It is not in Vojta's conjecture or in the preprint.
+
+**Wigert's divisor bound** (`Wigert.lean`). For every $\delta > 0$,
+$d(n) \le n^{(\log 2 + \delta) / \log \log n}$ for all large $n$, without hypotheses:
+
+```lean
+theorem card_divisors_le_rpow_div_log_log {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop,
+      (#n.divisors : ℝ) ≤ (n : ℝ) ^ ((Real.log 2 + δ) / Real.log (Real.log n))
+```
+
+**A lower bound** (`LowerBound.lean`). For every $\delta > 0$, infinitely many $n$ satisfy
+$r(n) \ge n^{(\log 2 - \delta) / \log \log n}$, without hypotheses:
+
+```lean
+theorem frequently_rpow_log_two_div_log_log_le_sumRep {δ : ℝ} (hδ : 0 < δ) :
+    ∃ᶠ n : ℕ in atTop,
+      (n : ℝ) ^ ((Real.log 2 - δ) / Real.log (Real.log n)) ≤ (sumRep {n | Powerful n} n : ℝ)
+```
+
+The proof takes $n$ to be a product of $k$ primes $p \equiv 1 \pmod 4$. Such an $n$ has at
+least $2^{k-1}$ representations as a sum of two squares, by Thue's lemma. So the conjecture
+$r(n) \le n^{o(1)}$ cannot be improved to $r(n) \le n^{c / \log \log n}$ with $c < \log 2$.
+
 ## Layout
 
 The layout follows the [Palomar](https://palomar-registry.org/) registry: a Challenge with the
@@ -54,6 +106,9 @@ statement, a Solution that proves it, and a Comparator configuration.
 | `Erdos943SevenEighteenths/FCDefs.lean` | The definitions of `Challenge.lean`, with the same imports. |
 | `Erdos943SevenEighteenths/FCLemmas.lean` | `AdditiveCombinatorics.sumRep_def`, copied from formal-conjectures. |
 | `Erdos943SevenEighteenths/Proof.lean` | The proof. |
+| `Erdos943SevenEighteenths/Wigert.lean` | Wigert's divisor bound. |
+| `Erdos943SevenEighteenths/Vojta.lean` | The conjecture under the truncated Vojta inequality. |
+| `Erdos943SevenEighteenths/LowerBound.lean` | The lower bound from sums of two squares. |
 | `comparator.json` | The theorem to compare and the permitted axioms. |
 | `formalization.yaml` | Metadata: authors, sources, AI use and review status. |
 | `.github/workflows/palomar-preflight.yml` | Runs Palomar's submission checks on GitHub. It starts only by hand. |
@@ -68,6 +123,9 @@ $n^{o(1)}$.
 Przemek Chojecki posted the bound $r(n) \ll n^{2/5 + \varepsilon}$ on the
 [forum thread of the problem](https://www.erdosproblems.com/forum/thread/943) on 18 March 2026.
 The exponent $7/18 < 2/5$ improves it. We have not made a full literature search.
+
+The conditional theorems do not change the status: the truncated Vojta inequality is open. The
+lower bound shows that $r(n)$ is not bounded, but it is consistent with $r(n) = n^{o(1)}$.
 
 ## Proof architecture
 
@@ -172,6 +230,18 @@ Step 3 and the assembly assume the bound of Step 4 as the hypothesis `Completion
 are `sumRep_le_rpow_seven_eighteenths_of_one_le` (the bound with a constant, for $n \ge 1$) and
 `sumRep_isBigO_rpow_seven_eighteenths` (the big-O bound).
 
+### Map of the other modules
+
+The module docstrings of these files sketch their proofs.
+
+| Module | Main declarations |
+| --- | --- |
+| `Wigert.lean` | `card_divisors_le_rpow_mul_pow`, `card_divisors_le_rpow_div_log_log`, `exists_isLittleO_card_divisors_le` |
+| `Vojta.lean`: the primitive reduction | `PrimitiveBound`, `sumRep_le_rpow_of_primitiveBound`, `erdos_943_of_primitiveBound` |
+| `Vojta.lean`: the conditional proof | `TruncatedVojta`, `exists_contact_of_sq_mul_cube_add_eq`, `card_paramReps_filter_lt_coprimePart_le`, `primitiveBound_of_truncatedVojta`, `erdos_943_of_truncatedVojta` |
+| `Vojta.lean`: the rate | `TruncatedVojtaWith`, `sumRep_le_of_truncatedVojtaWith`, `sumRep_le_rpow_div_log_log_of_truncatedVojtaWith`, `exists_isLittleO_sumRep_le_of_truncatedVojtaWith` |
+| `LowerBound.lean` | `two_pow_card_le_two_mul_sumRep`, `frequently_primeOneModFour_le`, `frequently_rpow_log_two_div_log_log_le_sumRep` |
+
 ## Verify the proof locally
 
 You need [elan](https://github.com/leanprover/elan). It installs the toolchain named in
@@ -228,6 +298,21 @@ Each command exits with code 0. con-ron prints `accepted ... declarations (--ver
 
 ## Soundness checks
 
+On 2026-12-15, with Lean v4.36.0, `Wigert.lean`, `Vojta.lean` and `LowerBound.lean` passed
+these checks. The other files did not change.
+
+- `lake --wfail build` reports no error and no warning.
+- `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for each of the 67 constants
+  of the three modules, auxiliary equation lemmas included.
+- `leanchecker` replays each of the three modules from its `.olean` file.
+- con-ron accepts in `--verified` mode the exports of `erdos_943_of_truncatedVojta`,
+  `sumRep_le_rpow_div_log_log_of_truncatedVojtaWith`,
+  `exists_isLittleO_sumRep_le_of_truncatedVojtaWith`, `card_divisors_le_rpow_div_log_log`,
+  `exists_isLittleO_card_divisors_le` and the two lower bounds.
+- The three files contain no `sorry`, `admit`, `axiom`, `opaque`, `unsafe`, `set_option`,
+  `native_decide`, `implemented_by`, `extern`, notation or instance. Each has at most 1,213
+  lines.
+
 On 2026-12-10, with Lean v4.36.0, the repository passed these checks. They repeat the mechanical
 checks of Palomar's submission pipeline, without its sandbox.
 
@@ -257,7 +342,8 @@ checks of Palomar's submission pipeline, without its sandbox.
 Adam Haytoumi directed the work. AI agents (Claude, by Anthropic, in Claude Code) wrote the
 mathematics and the Lean code, and ported the proof from Lean v4.33.1 to v4.36.0. The Lean
 kernel and the checkers above verified the proof. No human has independently reviewed the
-mathematics. `formalization.yaml` records the same information.
+mathematics. The statements of `TruncatedVojta` and `TruncatedVojtaWith` were checked against
+Vojta's conjecture by an AI agent only. `formalization.yaml` records the same information.
 
 ## License
 
