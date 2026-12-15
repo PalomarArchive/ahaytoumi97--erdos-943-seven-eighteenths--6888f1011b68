@@ -49,14 +49,17 @@ Notes:
 
 ## Further results
 
-All names are in the namespace `Erdos943`. `Challenge.lean` and `Solution.lean` state only the
-$7/18$ bound. The results below are theorems of the library, outside the Challenge.
+The root `Challenge.lean` and `Solution.lean` state only the $7/18$ bound. A second Challenge,
+`Further943/Challenge.lean`, states the four results below for a separate Palomar entry. Its
+module docstring explains each statement, the hypotheses and the sources. Unless a name says
+otherwise, the library names below are in the namespace `Erdos943`.
 
 **The conjecture under the truncated Vojta inequality** (`Vojta.lean`). The hypothesis
 `TruncatedVojta` is the truncated Vojta inequality for $(\mathbb{P}^1)^k$ marked at
 $0, 1, \infty$, for rational points in $(0, 1)^k$, with a nonzero polynomial as exceptional
-set. This is Conjecture 2.3 of Vojta, *A more general abc conjecture* (IMRN 1998), for this
-variety. It is open. Under it, the statement of `erdos_943` holds:
+set. It is a special case of Conjecture 2.3 of Vojta, *A more general abc conjecture* (IMRN
+1998). Vojta's truncated counting function counts each prime once, which gives the radical in
+`contactRad`. The conjecture is open. Under it, the statement of `erdos_943` holds:
 
 ```lean
 theorem erdos_943_of_truncatedVojta (h : TruncatedVojta) :
@@ -97,7 +100,9 @@ $r(n) \le n^{o(1)}$ cannot be improved to $r(n) \le n^{c / \log \log n}$ with $c
 ## Layout
 
 The layout follows the [Palomar](https://palomar-registry.org/) registry: a Challenge with the
-statement, a Solution that proves it, and a Comparator configuration.
+statements, a Solution that proves them, a Comparator configuration and metadata. The repository
+has two such sets, one for each Palomar entry. The root files are for the $7/18$ bound. The
+files in `Further943/` are for the results of [Further results](#further-results).
 
 | File | Content |
 | --- | --- |
@@ -109,8 +114,13 @@ statement, a Solution that proves it, and a Comparator configuration.
 | `Erdos943SevenEighteenths/Wigert.lean` | Wigert's divisor bound. |
 | `Erdos943SevenEighteenths/Vojta.lean` | The conjecture under the truncated Vojta inequality. |
 | `Erdos943SevenEighteenths/LowerBound.lean` | The lower bound from sums of two squares. |
+| `Erdos943SevenEighteenths/VojtaDefs.lean` | The definitions of the Vojta hypotheses, with the same text and imports as in `Further943/Challenge.lean`. |
 | `comparator.json` | The theorem to compare and the permitted axioms. |
 | `formalization.yaml` | Metadata: authors, sources, AI use and review status. |
+| `Further943/Challenge.lean` | The four further results, with `sorry`. It imports only Mathlib. |
+| `Further943/Solution.lean` | The same statements, proved by `Wigert.lean`, `Vojta.lean` and `LowerBound.lean`. |
+| `Further943/comparator.json` | The four theorems to compare and the permitted axioms. |
+| `Further943/formalization.yaml` | Metadata of the second entry. |
 | `.github/workflows/palomar-preflight.yml` | Runs Palomar's submission checks on GitHub. It starts only by hand. |
 
 ## Status
@@ -280,7 +290,8 @@ lake comparator                            # Linux, in a bubblewrap sandbox
 lake comparator --inadvisably-no-sandbox   # macOS, which has no bubblewrap
 ```
 
-The expected last line is `Your solution is okay!`.
+The expected last line is `Your solution is okay!`. For the second entry, add
+`--config=Further943/comparator.json`.
 
 **Independent kernels.** Export the theorem with its dependencies. Then replay the export with
 con-ron, Lean's `leanchecker` and NanoDa, which ship with the Lean toolchain.
@@ -298,20 +309,23 @@ Each command exits with code 0. con-ron prints `accepted ... declarations (--ver
 
 ## Soundness checks
 
-On 2026-12-15, with Lean v4.36.0, `Wigert.lean`, `Vojta.lean` and `LowerBound.lean` passed
-these checks. The other files did not change.
+On 2026-12-15, with Lean v4.36.0, the modules `Wigert`, `VojtaDefs`, `Vojta` and `LowerBound`
+and the second entry in `Further943/` passed these checks. The other Lean files did not change.
 
 - `lake --wfail build` reports no error and no warning.
-- `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for each of the 67 constants
-  of the three modules, auxiliary equation lemmas included.
-- `leanchecker` replays each of the three modules from its `.olean` file.
-- con-ron accepts in `--verified` mode the exports of `erdos_943_of_truncatedVojta`,
-  `sumRep_le_rpow_div_log_log_of_truncatedVojtaWith`,
-  `exists_isLittleO_sumRep_le_of_truncatedVojtaWith`, `card_divisors_le_rpow_div_log_log`,
-  `exists_isLittleO_card_divisors_le` and the two lower bounds.
-- The three files contain no `sorry`, `admit`, `axiom`, `opaque`, `unsafe`, `set_option`,
-  `native_decide`, `implemented_by`, `extern`, notation or instance. Each has at most 1,213
-  lines.
+- `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for every constant of
+  `Wigert`, `Vojta` and `LowerBound`, auxiliary equation lemmas included, and for the four
+  theorems of `Further943/Solution.lean`.
+- `lake comparator --config=Further943/comparator.json` accepts the solution. On macOS it was
+  run with `--challenge-from-export` and `--solution-from-export`, on exports made by
+  `leanexport` with the same declaration list that Comparator uses. Without these options the
+  run hung: the Solution export is about 500 MB.
+- con-ron accepts the 67,456 declarations of the Solution export in `--verified` mode.
+- `leanchecker` replays each new module from its `.olean` file.
+- The new files contain no `sorry` outside the Challenge, and no `admit`, `axiom`, `opaque`,
+  `unsafe`, `set_option`, `native_decide`, `implemented_by`, `extern`, notation or instance.
+  Each Lean file has at most 2,653 lines. `Further943/Challenge.lean` has 239 lines and imports
+  only Mathlib.
 
 On 2026-12-10, with Lean v4.36.0, the repository passed these checks. They repeat the mechanical
 checks of Palomar's submission pipeline, without its sandbox.

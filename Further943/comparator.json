@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Further943.Challenge",
+  "solution_module": "Further943.Solution",
+  "theorem_names": [
+    "Nat.card_divisors_le_rpow_div_log_log",
+    "Erdos943.erdos_943.variants.of_truncatedVojta",
+    "Erdos943.erdos_943.variants.rate_of_truncatedVojtaWith",
+    "Erdos943.erdos_943.variants.frequently_lower_bound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

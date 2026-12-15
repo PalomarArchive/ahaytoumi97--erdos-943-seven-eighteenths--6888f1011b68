@@ -17,6 +17,7 @@ limitations under the License.
 module
 
 public import Erdos943SevenEighteenths.Proof
+public import Erdos943SevenEighteenths.VojtaDefs
 public import Erdos943SevenEighteenths.Wigert
 public import Mathlib.Combinatorics.Nullstellensatz
 public import Mathlib.Data.Finset.NatDivisors
@@ -35,12 +36,12 @@ public import Mathlib.NumberTheory.Harmonic.Bounds
 
 Let $r(n) = 1_A \ast 1_A(n)$ for the set $A$ of powerful numbers. This file proves the
 statement of `Erdos943.erdos_943`, $r(n) \le n^{o(1)}$, from a hypothesis: the truncated Vojta
-inequality for $(\mathbb{P}^1)^k$ marked at $0, 1, \infty$. This is Conjecture 2.3 of [Vo98]
-for this variety. It is open. The argument follows the proof of Theorem A of
+inequality for $(\mathbb{P}^1)^k$ marked at $0, 1, \infty$. This is a special case of
+Conjecture 2.3 of [Vo98]. It is open. The argument follows the proof of Theorem A of
 [hexagon:2612.01710]. This file does not prove Erdős Problem 943.
 
-**The hypotheses.** `TruncatedVojta`: for all $k$ and $\eta > 0$ there are $C$ and a nonzero
-polynomial $P$ such that
+**The hypotheses.** They are defined in `VojtaDefs.lean`. `TruncatedVojta`: for all $k$ and
+$\eta > 0$ there are $C$ and a nonzero polynomial $P$ such that
 $(1 - \eta) \sum_j \log m_j \le \log \operatorname{rad}(\prod_j x_j (m_j - x_j) m_j) + C$
 for all $t_j = x_j / m_j \in (0, 1)$ in lowest terms with $P(t) \ne 0$. `TruncatedVojtaWith C b`
 is the case $k = 8 \ell$, $\eta = 1 / (4 \ell)$, with constant $C(\ell)$ and a bound $b(\ell)$
@@ -170,29 +171,6 @@ theorem erdos_943_of_primitiveBound (h : PrimitiveBound) :
   exists_isLittleO_of_le_rpow _ fun _ hε => sumRep_le_rpow_of_primitiveBound h hε
 
 /-! ### The truncated Vojta inequality -/
-
-/-- The radical of $\prod_j x_j y_j m_j$ for rationals $t_j = x_j / m_j \in (0, 1)$ in lowest
-terms, where $y_j = m_j - x_j$. Its primes are the primes at which some $t_j$ reduces to
-$0$, $1$ or $\infty$. -/
-noncomputable def contactRad {k : ℕ} (t : Fin k → ℚ) : ℝ :=
-  ∏ p ∈ (∏ j, (t j).num.natAbs * ((t j).den - (t j).num.natAbs) * (t j).den).primeFactors,
-    (p : ℝ)
-
-/-- The truncated Vojta inequality on $(\mathbb{P}^1)^k$ marked at $0, 1, \infty$, for
-rational points in $(0, 1)^k$. The exceptional set is the zero set of a nonzero polynomial.
-This is a hypothesis, not a theorem of this file. -/
-def TruncatedVojta : Prop :=
-  ∀ k : ℕ, ∀ η : ℝ, 0 < η → ∃ C : ℝ, ∃ P : MvPolynomial (Fin k) ℚ, P ≠ 0 ∧
-    ∀ t : Fin k → ℚ, (∀ j, 0 < t j ∧ t j < 1) → MvPolynomial.eval t P ≠ 0 →
-      (1 - η) * ∑ j, Real.log (t j).den ≤ Real.log (contactRad t) + C
-
-/-- The same inequality for $k = 8 \ell$ and $\eta = 1 / (4 \ell)$, with the constant
-$C(\ell)$ and with the bound $b(\ell)$ for the degree of the exceptional polynomial in each
-variable. This is a hypothesis, not a theorem of this file. -/
-def TruncatedVojtaWith (C : ℕ → ℝ) (b : ℕ → ℕ) : Prop :=
-  ∀ ℓ : ℕ, 0 < ℓ → ∃ P : MvPolynomial (Fin (8 * ℓ)) ℚ, P ≠ 0 ∧ (∀ j, P.degreeOf j ≤ b ℓ) ∧
-    ∀ t : Fin (8 * ℓ) → ℚ, (∀ j, 0 < t j ∧ t j < 1) → MvPolynomial.eval t P ≠ 0 →
-      (1 - 1 / (4 * (ℓ : ℝ))) * ∑ j, Real.log (t j).den ≤ Real.log (contactRad t) + C ℓ
 
 /-- The part $W$ of $y_1 y_2$ that is coprime to $m$, for squarefree $y_1, y_2$. -/
 def coprimePart (m : ℕ) (y : ℕ × ℕ) : ℕ := y.1 / y.1.gcd m * (y.2 / y.2.gcd m)

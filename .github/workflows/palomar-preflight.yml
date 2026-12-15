@@ -1,9 +1,18 @@
-# Palomar's mechanical preflight. Run it by hand (Actions tab) on the commit to submit.
-# The workflow reference and `pipeline_commit` pin the same PalomarSubmission commit.
+# Palomar's mechanical preflight. Run it by hand (Actions tab) on the commit to submit, once per
+# entry. The workflow reference and `pipeline_commit` pin the same PalomarSubmission commit.
 name: Palomar preflight
 
 on:
   workflow_dispatch:
+    inputs:
+      entry:
+        description: "Which Comparator configuration to check"
+        required: true
+        default: seven-eighteenths
+        type: choice
+        options:
+          - seven-eighteenths  # comparator.json and formalization.yaml
+          - further            # Further943/comparator.json and Further943/formalization.yaml
 
 permissions:
   contents: read
@@ -15,7 +24,7 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
-      request_id: preflight001
+      request_id: ${{ inputs.entry == 'further' && 'preflight002' || 'preflight001' }}
       mode: full
       execution_profile: palomar-standard-v1
-      options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
+      options: ${{ inputs.entry == 'further' && '{"comparator_config_path":"Further943/comparator.json","formalization_metadata_path":"Further943/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}' || '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}' }}

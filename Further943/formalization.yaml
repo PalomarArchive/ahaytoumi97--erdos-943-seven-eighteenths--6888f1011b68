@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4, for the Comparator configuration Further943/comparator.json.
+version: "v0.4"
+
+project:
+  name: "Sums of two powerful numbers (Erdős Problem 943): the conjecture under the truncated Vojta inequality, Wigert's divisor bound, and a lower bound"
+  description: >-
+    Let r(n) be the number of ordered pairs (a, b) of powerful numbers with a + b = n. Erdős
+    Problem 943 asks whether r(n) = n^(o(1)); it is open. This Lean 4 development proves four
+    related results. (1) Assuming the truncated Vojta inequality for rational points of
+    (P^1)^k marked at 0, 1 and infinity, a special case of Vojta's Conjecture 2.3 (1998), r(n) is
+    at most n^(o(1)). This formalizes Theorem A of the AI-generated preprint hexagon:2612.01710.
+    (2) Under a quantitative form of that inequality, whose growth condition on the constants is
+    our own assumption, r(n) <= n^((A + 4 log 2 + delta) / log log n) for all large n. (3) Wigert's
+    divisor bound d(n) <= n^((log 2 + delta) / log log n) for all large n, without hypotheses.
+    (4) Without hypotheses, r(n) >= n^((log 2 - delta) / log log n) for infinitely many n, from
+    products of primes congruent to 1 modulo 4 and Thue's lemma. None of these results proves
+    Erdős Problem 943.
+  authors:
+    - "Adam Haytoumi"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Adam Haytoumi"
+
+classification:
+  arxiv: [math.NT]
+  msc2020: ["11N25", "11J97", "11N56", "11D45"]
+
+sources:
+  - title: "Sums of two powerful numbers and canonical heights of rational maps"
+    authors:
+      - "JustARandomGuy"
+    type: paper
+    location: "https://hexagonmath.org/abs/2612.01710"
+    relationship: formalizes
+    note: >-
+      Preprint hexagon:2612.01710v1, 13 December 2026, deposited under the pseudonym
+      JustARandomGuy. The deposit is labelled "Primarily AI-generated text" and "Human
+      understanding: no parts"; its Section 6.3 says that OpenAI's Astra 6.3 produced the
+      arguments and that they have not been independently verified. Theorem A states that the
+      truncated Vojta inequality (its (2.1)) implies r(n) = O(n^epsilon). The Lean theorem
+      Erdos943.erdos_943.variants.of_truncatedVojta formalizes Theorem A, with an adapted proof.
+      The rate theorem Erdos943.erdos_943.variants.rate_of_truncatedVojtaWith is not in the
+      preprint. Theorem B of the preprint is not formalized.
+  - title: "Sur l'ordre de grandeur du nombre des diviseurs d'un entier"
+    authors:
+      - "S. Wigert"
+    type: paper
+    location: "Ark. Mat. Astron. Fys. 3 (1907), no. 18"
+    relationship: formalizes
+    note: "Wigert's bound on the maximal order of the divisor function. Formalized as Nat.card_divisors_le_rpow_div_log_log."
+  - title: "A more general abc conjecture"
+    authors:
+      - "Paul Vojta"
+    type: paper
+    location: "Internat. Math. Res. Notices 1998, no. 21, 1103-1116; arXiv:math/9806171"
+    relationship: background
+    note: >-
+      The hypothesis Erdos943.TruncatedVojta is a special case of Conjecture 2.3 (inequality
+      (2.3.1)): base field Q, S = {infinity}, X = (P^1)^k, D the 3k hyperplanes t_j = 0, 1,
+      infinity, A = O(1, ..., 1), rational points in (0, 1)^k. Vojta's truncated counting function
+      counts each prime once, which gives the radical in Erdos943.contactRad. The conjecture is
+      open.
+  - title: "Vojta's conjecture and strong Bombieri-Lang"
+    authors:
+      - "OpenAI"
+    type: other
+    location: "Cited by hexagon:2612.01710 as a preprint of 11 December 2026, repository openai/math, revision 0a7d702ba75d"
+    relationship: background
+    note: >-
+      The preprint hexagon:2612.01710 credits to this source the translation of Vojta's
+      Conjecture 2.3 into its inequality (2.1). We have not read it. We checked the translation
+      against Vojta's paper directly.
+  - title: "Erdős Problem #943"
+    authors:
+      - "Thomas F. Bloom"
+    type: other
+    location: "https://www.erdosproblems.com/943"
+    relationship: background
+    note: "Web page. States the problem of Erdős: is 1_A * 1_A(n) = n^(o(1)) for the set A of powerful numbers? It remains open."
+  - title: "Problems and results on number theoretic properties of consecutive integers and related questions"
+    authors:
+      - "Paul Erdős"
+    type: paper
+    location: "Proc. Fifth Manitoba Conf. Numer. Math. (Winnipeg, 1975), 1976, 25-44"
+    relationship: background
+    note: "The origin of Erdős Problem 943."
+
+related_formalizations:
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000064"
+    relationship: builds-on
+    note: >-
+      The same repository proves r(n) = O(n^(7/18 + epsilon)) in that entry. The conditional
+      proof here reuses its reduction to primitive pairs (Erdos943SevenEighteenths/Proof.lean).
+  - id: "https://github.com/google-deepmind/formal-conjectures/tree/fc4acdfc6e94637dcd55e7067329bef24859ec82"
+    relationship: other
+    note: >-
+      States Erdős Problem 943 as Erdos943.erdos_943. The definitions Set.indicatorOne,
+      AdditiveCombinatorics.sumConv, AdditiveCombinatorics.sumRep, Nat.Full and Nat.Powerful in the
+      Challenge are verbatim copies from FormalConjecturesForMathlib at this commit. The conclusion
+      of Erdos943.erdos_943.variants.of_truncatedVojta is the statement of Erdos943.erdos_943, with
+      the set written {n | Powerful n} because Set is a structure in Mathlib v4.36.0.
+
+status:
+  scope: >-
+    Erdos943.erdos_943.variants.of_truncatedVojta and
+    Erdos943.erdos_943.variants.rate_of_truncatedVojtaWith are conditional on
+    Erdos943.TruncatedVojta and Erdos943.TruncatedVojtaWith, which are hypotheses of the theorems,
+    not axioms. The growth condition in the rate theorem is our own assumption, with no evidence
+    for or against it. Wigert's bound and the lower bound have no hypotheses. The constants are not computed. Nat.Powerful
+    holds for 0, so r(n) counts (0, n) and (n, 0) when n is powerful; this changes r(n) by at most
+    2. Erdős Problem 943 itself is not formalized as solved. The novelty of the lower bound is
+    unknown: we made no literature search for it.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude agents in Claude Code wrote the Lean development, adapted the proof of Theorem A of
+        hexagon:2612.01710, and found the proofs of the rate, of Wigert's bound and of the lower
+        bound.
+  notes: "Adam Haytoumi directed the work. AI agents wrote the mathematics and the Lean code."
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    The Lean kernel checked the proofs. AI agents checked the statement of TruncatedVojta against
+    Vojta's Conjecture 2.3 and ran the soundness checks: build, axiom report, Comparator, con-ron
+    and leanchecker. No independent human mathematical review.

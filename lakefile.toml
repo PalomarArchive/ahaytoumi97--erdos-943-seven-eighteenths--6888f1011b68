@@ -1,6 +1,7 @@
 name = "erdos943"
 version = "0.1.0"
-defaultTargets = ["Erdos943SevenEighteenths", "Challenge", "Solution"]
+defaultTargets = ["Erdos943SevenEighteenths", "Challenge", "Solution", "Further943Challenge",
+  "Further943Solution"]
 
 [leanOptions]
 autoImplicit = false
@@ -23,5 +24,17 @@ roots = ["Solution"]
 name = "Challenge"
 roots = ["Challenge"]
 # The statement keeps the `sorry` that Palomar expects. Silence only the warning it causes.
+[lean_lib.leanOptions]
+warn.sorry = false
+
+# The second Palomar entry: Further943/comparator.json.
+[[lean_lib]]
+name = "Further943Solution"
+roots = ["Further943.Solution"]
+
+[[lean_lib]]
+name = "Further943Challenge"
+roots = ["Further943.Challenge"]
+# The statements keep the `sorry` that Palomar expects. Silence only the warning it causes.
 [lean_lib.leanOptions]
 warn.sorry = false
