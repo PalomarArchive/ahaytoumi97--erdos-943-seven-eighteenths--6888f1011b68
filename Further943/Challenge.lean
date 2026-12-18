@@ -148,6 +148,8 @@ end Nat
 
 namespace Erdos943
 
+open Filter
+
 /-- For $t = (t_1, \dots, t_k) \in \mathbb{Q}^k$, write $t_j = x_j / m_j$ in lowest terms with
 $m_j > 0$. This is the product of the distinct primes that divide
 $\prod_j |x_j| (m_j - |x_j|) m_j$, as a real number. For $t \in (0, 1)^k$ these are the primes
@@ -185,11 +187,20 @@ $k = 8 \ell$ and $\eta = 1 / (4 \ell)$ for $\ell \ge 1$, with the constant $C(\e
 exceptional polynomial whose degree in each variable is at most $b(\ell)$. For each $\ell$,
 `TruncatedVojta` gives such a $C(\ell)$ and $b(\ell)$. The theorems that use this hypothesis also
 assume a growth condition on $C$ and $b$. That condition is our own: it is not part of Vojta's
-conjecture, and we know no evidence for or against it. This is a hypothesis, not a theorem. -/
+conjecture. It asks only that the constant not grow exponentially in the number of marks. The
+constant does grow: the Stewart--Tijdeman family of abc triples forces
+$C(\ell) \gg \ell / (\log \ell)^2$. This is a hypothesis, not a theorem. -/
 def TruncatedVojtaWith (C : ℕ → ℝ) (b : ℕ → ℕ) : Prop :=
   ∀ ℓ : ℕ, 0 < ℓ → ∃ P : MvPolynomial (Fin (8 * ℓ)) ℚ, P ≠ 0 ∧ (∀ j, P.degreeOf j ≤ b ℓ) ∧
     ∀ t : Fin (8 * ℓ) → ℚ, (∀ j, 0 < t j ∧ t j < 1) → MvPolynomial.eval t P ≠ 0 →
       (1 - 1 / (4 * (ℓ : ℝ))) * ∑ j, Real.log (t j).den ≤ Real.log (contactRad t) + C ℓ
+
+/-- A function grows subexponentially: for every $A > 0$ it is below
+$e^{A \ell}$ for all large $\ell$. Equivalently $\log^+ f(\ell) = o(\ell)$. A bound
+$f(\ell) \le c \ell^d$ gives this, so any constant polynomial in the number of marks is
+subexponential. -/
+def IsSubexponential (f : ℕ → ℝ) : Prop :=
+  ∀ A : ℝ, 0 < A → ∀ᶠ ℓ : ℕ in atTop, f ℓ ≤ Real.exp (A * ℓ)
 
 end Erdos943
 
@@ -217,14 +228,29 @@ theorem erdos_943.variants.of_truncatedVojta (h : TruncatedVojta) :
 /-- **A rate under a quantitative truncated Vojta inequality.** Assume
 `TruncatedVojtaWith C b` with $C(\ell) \le e^{A \ell}$ and $\log b(\ell) \le e^{A \ell}$ for all
 large $\ell$, where $A > 0$. Then for every $\delta > 0$ and all large $n$,
-$$1_A \ast 1_A(n) \le n^{(A + 4 \log 2 + \delta) / \log \log n}.$$
+$$1_A \ast 1_A(n) \le n^{(A + \tfrac12 \log 5 + \delta) / \log \log n}.$$
 The growth condition on $C$ and $b$ is our own assumption, not part of Vojta's conjecture. -/
 theorem erdos_943.variants.rate_of_truncatedVojtaWith {C : ℕ → ℝ} {b : ℕ → ℕ} {A : ℝ}
     (hA : 0 < A) (h : TruncatedVojtaWith C b)
     (hC : ∀ᶠ ℓ : ℕ in atTop, C ℓ ≤ Real.exp (A * ℓ))
     (hb : ∀ᶠ ℓ : ℕ in atTop, Real.log (b ℓ) ≤ Real.exp (A * ℓ)) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, (sumRep {n | Powerful n} n : ℝ) ≤
-      (n : ℝ) ^ ((A + 4 * Real.log 2 + δ) / Real.log (Real.log n)) := by
+      (n : ℝ) ^ ((A + Real.log 5 / 2 + δ) / Real.log (Real.log n)) := by
+  sorry
+
+/-- **The rate with no leftover constant.** Assume `TruncatedVojtaWith C b` where $C$ and
+$\ell \mapsto \log b(\ell)$ are both `IsSubexponential`. Then
+$$1_A \ast 1_A(n) \le n^{(\tfrac12 \log 5 + o(1)) / \log \log n}.$$
+The $A$ of `rate_of_truncatedVojtaWith` is not a cost of the method. The argument needs
+$C(\ell) < \log n$, and takes $\ell$ as large as that allows, so $A$ is
+$\log \log n / \ell_{\max}(n)$ with $\ell_{\max}(n) = \max\{\ell : C(\ell) < \log n\}$;
+it vanishes exactly when $\log C(\ell) = o(\ell)$. -/
+theorem erdos_943.variants.rate_of_isSubexponential {C : ℕ → ℝ} {b : ℕ → ℕ}
+    (h : TruncatedVojtaWith C b) (hC : IsSubexponential C)
+    (hb : IsSubexponential fun ℓ => Real.log (b ℓ)) :
+    ∃ o : ℕ → ℝ, o =o[atTop] (1 : ℕ → ℝ) ∧ ∀ᶠ n : ℕ in atTop,
+      (sumRep {n | Powerful n} n : ℝ) ≤
+        (n : ℝ) ^ ((Real.log 5 / 2 + o n) / Real.log (Real.log n)) := by
   sorry
 
 /-- **A lower bound without hypotheses.** For every $\delta > 0$, infinitely many $n$ satisfy

@@ -6,14 +6,17 @@ project:
   name: "Sums of two powerful numbers (Erdős Problem 943): the conjecture under the truncated Vojta inequality, Wigert's divisor bound, and a lower bound"
   description: >-
     Let r(n) be the number of ordered pairs (a, b) of powerful numbers with a + b = n. Erdős
-    Problem 943 asks whether r(n) = n^(o(1)); it is open. This Lean 4 development proves four
+    Problem 943 asks whether r(n) = n^(o(1)); it is open. This Lean 4 development proves five
     related results. (1) Assuming the truncated Vojta inequality for rational points of
     (P^1)^k marked at 0, 1 and infinity, a special case of Vojta's Conjecture 2.3 (1998), r(n) is
     at most n^(o(1)). This formalizes Theorem A of the AI-generated preprint hexagon:2612.01710.
     (2) Under a quantitative form of that inequality, whose growth condition on the constants is
-    our own assumption, r(n) <= n^((A + 4 log 2 + delta) / log log n) for all large n. (3) Wigert's
+    our own assumption, r(n) <= n^((A + (1/2) log 5 + delta) / log log n) for all large n.
+    (3) When in addition the constant and the logarithm of the exceptional degree grow
+    subexponentially in the number of marks, the term A disappears:
+    r(n) <= n^(((1/2) log 5 + o(1)) / log log n). (4) Wigert's
     divisor bound d(n) <= n^((log 2 + delta) / log log n) for all large n, without hypotheses.
-    (4) Without hypotheses, r(n) >= n^((log 2 - delta) / log log n) for infinitely many n, from
+    (5) Without hypotheses, r(n) >= n^((log 2 - delta) / log log n) for infinitely many n, from
     products of primes congruent to 1 modulo 4 and Thue's lemma. None of these results proves
     Erdős Problem 943.
   authors:
@@ -40,8 +43,8 @@ sources:
       arguments and that they have not been independently verified. Theorem A states that the
       truncated Vojta inequality (its (2.1)) implies r(n) = O(n^epsilon). The Lean theorem
       Erdos943.erdos_943.variants.of_truncatedVojta formalizes Theorem A, with an adapted proof.
-      The rate theorem Erdos943.erdos_943.variants.rate_of_truncatedVojtaWith is not in the
-      preprint. Theorem B of the preprint is not formalized.
+      The rate theorems Erdos943.erdos_943.variants.rate_of_truncatedVojtaWith and
+      Erdos943.erdos_943.variants.rate_of_isSubexponential are not in the preprint. Theorem B of the preprint is not formalized.
   - title: "Sur l'ordre de grandeur du nombre des diviseurs d'un entier"
     authors:
       - "S. Wigert"
@@ -103,11 +106,14 @@ related_formalizations:
 
 status:
   scope: >-
-    Erdos943.erdos_943.variants.of_truncatedVojta and
-    Erdos943.erdos_943.variants.rate_of_truncatedVojtaWith are conditional on
+    Erdos943.erdos_943.variants.of_truncatedVojta,
+    Erdos943.erdos_943.variants.rate_of_truncatedVojtaWith and
+    Erdos943.erdos_943.variants.rate_of_isSubexponential are conditional on
     Erdos943.TruncatedVojta and Erdos943.TruncatedVojtaWith, which are hypotheses of the theorems,
-    not axioms. The growth condition in the rate theorem is our own assumption, with no evidence
-    for or against it. Wigert's bound and the lower bound have no hypotheses. The constants are not computed. Nat.Powerful
+    not axioms. The growth condition in the two rate theorems is our own assumption. It is not
+    part of Vojta's conjecture and is not known to hold; it asks only that the constant not grow
+    exponentially in the number of marks, and the constant is known to grow, since the
+    Stewart-Tijdeman family of abc triples forces C(l) >> l / (log l)^2. Wigert's bound and the lower bound have no hypotheses. The constants are not computed. Nat.Powerful
     holds for 0, so r(n) counts (0, n) and (n, 0) when n is powerful; this changes r(n) by at most
     2. Erdős Problem 943 itself is not formalized as solved. The novelty of the lower bound is
     unknown: we made no literature search for it.

@@ -50,7 +50,7 @@ Notes:
 ## Further results
 
 The root `Challenge.lean` and `Solution.lean` state only the $7/18$ bound. A second Challenge,
-`Further943/Challenge.lean`, states the four results below for a separate Palomar entry. Its
+`Further943/Challenge.lean`, states the five results below for a separate Palomar entry. Its
 module docstring explains each statement, the hypotheses and the sources. Unless a name says
 otherwise, the library names below are in the namespace `Erdos943`.
 
@@ -72,7 +72,11 @@ The argument follows the proof of Theorem A of the preprint
 AI-generated. With a rate in the hypothesis (`TruncatedVojtaWith C b`, with
 $C(\ell) \le e^{A \ell}$ and $\log b(\ell) \le e^{A \ell}$ for all large $\ell$),
 `sumRep_le_rpow_div_log_log_of_truncatedVojtaWith` gives
-$r(n) \le n^{(A + 4 \log 2 + \delta) / \log \log n}$ for every $\delta > 0$ and all large $n$.
+$r(n) \le n^{(A + \tfrac12 \log 5 + \delta) / \log \log n}$ for every $\delta > 0$ and all large
+$n$. The term $A$ disappears when $C$ and $\ell \mapsto \log b(\ell)$ grow subexponentially,
+which any bound polynomial in $\ell$ gives:
+`exists_isLittleO_sumRep_le_of_isSubexponential` then gives
+$r(n) \le n^{(\tfrac12 \log 5 + o(1)) / \log \log n}$.
 This growth condition is our own. It is not in Vojta's conjecture or in the preprint.
 
 **Wigert's divisor bound** (`Wigert.lean`). For every $\delta > 0$,
@@ -117,9 +121,9 @@ files in `Further943/` are for the results of [Further results](#further-results
 | `Erdos943SevenEighteenths/VojtaDefs.lean` | The definitions of the Vojta hypotheses, with the same text and imports as in `Further943/Challenge.lean`. |
 | `comparator.json` | The theorem to compare and the permitted axioms. |
 | `formalization.yaml` | Metadata: authors, sources, AI use and review status. |
-| `Further943/Challenge.lean` | The four further results, with `sorry`. It imports only Mathlib. |
+| `Further943/Challenge.lean` | The five further results, with `sorry`. It imports only Mathlib. |
 | `Further943/Solution.lean` | The same statements, proved by `Wigert.lean`, `Vojta.lean` and `LowerBound.lean`. |
-| `Further943/comparator.json` | The four theorems to compare and the permitted axioms. |
+| `Further943/comparator.json` | The five theorems to compare and the permitted axioms. |
 | `Further943/formalization.yaml` | Metadata of the second entry. |
 | `.github/workflows/palomar-preflight.yml` | Runs Palomar's submission checks on GitHub. It starts only by hand. |
 
@@ -314,7 +318,7 @@ and the second entry in `Further943/` passed these checks. The other Lean files 
 
 - `lake --wfail build` reports no error and no warning.
 - `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for every constant of
-  `Wigert`, `Vojta` and `LowerBound`, auxiliary equation lemmas included, and for the four
+  `Wigert`, `Vojta` and `LowerBound`, auxiliary equation lemmas included, and for the five
   theorems of `Further943/Solution.lean`.
 - `lake comparator --config=Further943/comparator.json` accepts the solution. On macOS it was
   run with `--challenge-from-export` and `--solution-from-export`, on exports made by
@@ -324,7 +328,7 @@ and the second entry in `Further943/` passed these checks. The other Lean files 
 - `leanchecker` replays each new module from its `.olean` file.
 - The new files contain no `sorry` outside the Challenge, and no `admit`, `axiom`, `opaque`,
   `unsafe`, `set_option`, `native_decide`, `implemented_by`, `extern`, notation or instance.
-  Each Lean file has at most 2,653 lines. `Further943/Challenge.lean` has 239 lines and imports
+  Each Lean file has at most 2,653 lines. `Further943/Challenge.lean` has 265 lines and imports
   only Mathlib.
 
 On 2026-12-10, with Lean v4.36.0, the repository passed these checks. They repeat the mechanical

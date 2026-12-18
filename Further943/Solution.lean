@@ -54,15 +54,30 @@ theorem erdos_943.variants.of_truncatedVojta (h : TruncatedVojta) :
 /-- **A rate under a quantitative truncated Vojta inequality.** Assume
 `TruncatedVojtaWith C b` with $C(\ell) \le e^{A \ell}$ and $\log b(\ell) \le e^{A \ell}$ for all
 large $\ell$, where $A > 0$. Then for every $\delta > 0$ and all large $n$,
-$$1_A \ast 1_A(n) \le n^{(A + 4 \log 2 + \delta) / \log \log n}.$$
+$$1_A \ast 1_A(n) \le n^{(A + \tfrac12 \log 5 + \delta) / \log \log n}.$$
 The growth condition on $C$ and $b$ is our own assumption, not part of Vojta's conjecture. -/
 theorem erdos_943.variants.rate_of_truncatedVojtaWith {C : ℕ → ℝ} {b : ℕ → ℕ} {A : ℝ}
     (hA : 0 < A) (h : TruncatedVojtaWith C b)
     (hC : ∀ᶠ ℓ : ℕ in atTop, C ℓ ≤ Real.exp (A * ℓ))
     (hb : ∀ᶠ ℓ : ℕ in atTop, Real.log (b ℓ) ≤ Real.exp (A * ℓ)) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, (sumRep {n | Powerful n} n : ℝ) ≤
-      (n : ℝ) ^ ((A + 4 * Real.log 2 + δ) / Real.log (Real.log n)) :=
+      (n : ℝ) ^ ((A + Real.log 5 / 2 + δ) / Real.log (Real.log n)) :=
   sumRep_le_rpow_div_log_log_of_truncatedVojtaWith hA h hC hb hδ
+
+/-- **The rate with no leftover constant.** Assume `TruncatedVojtaWith C b` where $C$ and
+$\ell \mapsto \log b(\ell)$ are both `IsSubexponential`. Then
+$$1_A \ast 1_A(n) \le n^{(\tfrac12 \log 5 + o(1)) / \log \log n}.$$
+The $A$ of `rate_of_truncatedVojtaWith` is not a cost of the method. The argument needs
+$C(\ell) < \log n$, and takes $\ell$ as large as that allows, so $A$ is
+$\log \log n / \ell_{\max}(n)$ with $\ell_{\max}(n) = \max\{\ell : C(\ell) < \log n\}$;
+it vanishes exactly when $\log C(\ell) = o(\ell)$. -/
+theorem erdos_943.variants.rate_of_isSubexponential {C : ℕ → ℝ} {b : ℕ → ℕ}
+    (h : TruncatedVojtaWith C b) (hC : IsSubexponential C)
+    (hb : IsSubexponential fun ℓ => Real.log (b ℓ)) :
+    ∃ o : ℕ → ℝ, o =o[atTop] (1 : ℕ → ℝ) ∧ ∀ᶠ n : ℕ in atTop,
+      (sumRep {n | Powerful n} n : ℝ) ≤
+        (n : ℝ) ^ ((Real.log 5 / 2 + o n) / Real.log (Real.log n)) :=
+  exists_isLittleO_sumRep_le_of_isSubexponential h hC hb
 
 /-- **A lower bound without hypotheses.** For every $\delta > 0$, infinitely many $n$ satisfy
 $$1_A \ast 1_A(n) \ge n^{(\log 2 - \delta) / \log \log n}.$$

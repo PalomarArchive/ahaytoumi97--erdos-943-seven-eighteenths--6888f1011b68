@@ -39,6 +39,8 @@ The definitions `Erdos943.contactRad`, `Erdos943.TruncatedVojta` and
 
 namespace Erdos943
 
+open Filter
+
 /-- For $t = (t_1, \dots, t_k) \in \mathbb{Q}^k$, write $t_j = x_j / m_j$ in lowest terms with
 $m_j > 0$. This is the product of the distinct primes that divide
 $\prod_j |x_j| (m_j - |x_j|) m_j$, as a real number. For $t \in (0, 1)^k$ these are the primes
@@ -76,10 +78,19 @@ $k = 8 \ell$ and $\eta = 1 / (4 \ell)$ for $\ell \ge 1$, with the constant $C(\e
 exceptional polynomial whose degree in each variable is at most $b(\ell)$. For each $\ell$,
 `TruncatedVojta` gives such a $C(\ell)$ and $b(\ell)$. The theorems that use this hypothesis also
 assume a growth condition on $C$ and $b$. That condition is our own: it is not part of Vojta's
-conjecture, and we know no evidence for or against it. This is a hypothesis, not a theorem. -/
+conjecture. It asks only that the constant not grow exponentially in the number of marks. The
+constant does grow: the Stewart--Tijdeman family of abc triples forces
+$C(\ell) \gg \ell / (\log \ell)^2$. This is a hypothesis, not a theorem. -/
 def TruncatedVojtaWith (C : ℕ → ℝ) (b : ℕ → ℕ) : Prop :=
   ∀ ℓ : ℕ, 0 < ℓ → ∃ P : MvPolynomial (Fin (8 * ℓ)) ℚ, P ≠ 0 ∧ (∀ j, P.degreeOf j ≤ b ℓ) ∧
     ∀ t : Fin (8 * ℓ) → ℚ, (∀ j, 0 < t j ∧ t j < 1) → MvPolynomial.eval t P ≠ 0 →
       (1 - 1 / (4 * (ℓ : ℝ))) * ∑ j, Real.log (t j).den ≤ Real.log (contactRad t) + C ℓ
+
+/-- A function grows subexponentially: for every $A > 0$ it is below
+$e^{A \ell}$ for all large $\ell$. Equivalently $\log^+ f(\ell) = o(\ell)$. A bound
+$f(\ell) \le c \ell^d$ gives this, so any constant polynomial in the number of marks is
+subexponential. -/
+def IsSubexponential (f : ℕ → ℝ) : Prop :=
+  ∀ A : ℝ, 0 < A → ∀ᶠ ℓ : ℕ in atTop, f ℓ ≤ Real.exp (A * ℓ)
 
 end Erdos943
