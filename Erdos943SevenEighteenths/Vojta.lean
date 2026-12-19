@@ -84,11 +84,13 @@ $r(n) \le n^{(A + \tfrac12 \log 5 + \delta) / \log \log n}$ for all large $n$
 (`sumRep_le_rpow_div_log_log_of_truncatedVojtaWith`), with $o(1)$ form
 `exists_isLittleO_sumRep_le_of_truncatedVojtaWith`.
 
-**The constant $A$.** It is not a cost of the method. The argument needs $C(\ell) < \log n$ and
-takes $\ell$ as large as that allows, so $A$ is $\log \log n / \ell_{\max}(n)$ with
-$\ell_{\max}(n) = \max \{\ell : C(\ell) < \log n\}$, and it vanishes exactly when
-$\log C(\ell) = o(\ell)$. If $C$ and $\ell \mapsto \log b(\ell)$ are `IsSubexponential`, which a
-bound polynomial in $\ell$ gives (`isSubexponential_of_eventually_le_mul_pow`), then
+**The constant $A$.** It is not a cost of the method. It is a fixed input to
+`sumRep_le_rpow_div_log_log_of_truncatedVojtaWith`, whose proof takes
+$\ell = \lceil \log \log n / (A + \delta / 5) \rceil$. For each target $\delta > 0$ the
+subexponential form applies that theorem with $A = \delta / 2$ and $\delta / 2$ for the
+remaining error, giving the exponent $\tfrac12 \log 5 + \delta$. If $C$ and
+$\ell \mapsto \log b(\ell)$ are `IsSubexponential`, which a bound polynomial in $\ell$ gives
+(`isSubexponential_of_eventually_le_mul_pow`), then
 $r(n) \le n^{(\tfrac12 \log 5 + o(1)) / \log \log n}$
 (`exists_isLittleO_sumRep_le_of_isSubexponential`). The growth condition on $C$ and $b$ is our
 own. It is not in [Vo98] or in [hexagon:2612.01710].

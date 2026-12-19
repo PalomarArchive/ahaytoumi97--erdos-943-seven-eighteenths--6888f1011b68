@@ -67,10 +67,12 @@ theorem erdos_943.variants.rate_of_truncatedVojtaWith {C : ℕ → ℝ} {b : ℕ
 /-- **The rate with no leftover constant.** Assume `TruncatedVojtaWith C b` where $C$ and
 $\ell \mapsto \log b(\ell)$ are both `IsSubexponential`. Then
 $$1_A \ast 1_A(n) \le n^{(\tfrac12 \log 5 + o(1)) / \log \log n}.$$
-The $A$ of `rate_of_truncatedVojtaWith` is not a cost of the method. The argument needs
-$C(\ell) < \log n$, and takes $\ell$ as large as that allows, so $A$ is
-$\log \log n / \ell_{\max}(n)$ with $\ell_{\max}(n) = \max\{\ell : C(\ell) < \log n\}$;
-it vanishes exactly when $\log C(\ell) = o(\ell)$. -/
+The $A$ of `rate_of_truncatedVojtaWith` is not a cost of the method. There $A$ is a fixed input,
+and the proof takes $\ell = \lceil \log \log n / (A + \delta / 5) \rceil$. Here, for each target
+$\delta > 0$, that theorem is applied with $A = \delta / 2$, which `IsSubexponential` supplies,
+and with $\delta / 2$ for the remaining error. Then
+$\delta / 2 + \tfrac12 \log 5 + \delta / 2$ gives the exponent $\tfrac12 \log 5 + \delta$, and
+letting $\delta$ tend to $0$ gives the $o(1)$ form. -/
 theorem erdos_943.variants.rate_of_isSubexponential {C : ℕ → ℝ} {b : ℕ → ℕ}
     (h : TruncatedVojtaWith C b) (hC : IsSubexponential C)
     (hb : IsSubexponential fun ℓ => Real.log (b ℓ)) :

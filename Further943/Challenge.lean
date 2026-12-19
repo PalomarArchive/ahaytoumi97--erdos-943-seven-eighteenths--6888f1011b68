@@ -65,10 +65,14 @@ The theorems:
    proof adapts.
 3. `Erdos943.erdos_943.variants.rate_of_truncatedVojtaWith`: under a quantitative form
    `TruncatedVojtaWith C b` with $C(\ell) \le e^{A \ell}$ and $\log b(\ell) \le e^{A \ell}$ for
-   large $\ell$, $r(n) \le n^{(A + 4 \log 2 + \delta) / \log \log n}$ for every $\delta > 0$ and
-   all large $n$. [Hx] gives no rate. The growth condition is our own assumption. It is not part
-   of Vojta's conjecture, and we know no evidence for or against it.
-4. `Erdos943.erdos_943.variants.frequently_lower_bound`: for every $\delta > 0$, infinitely many
+   large $\ell$, where $A > 0$ is fixed,
+   $r(n) \le n^{(A + \tfrac12 \log 5 + \delta) / \log \log n}$ for every $\delta > 0$ and all
+   large $n$. [Hx] gives no rate. The growth condition on $C$ and $b$ is our own assumption. It
+   is not part of Vojta's conjecture, and we know no evidence for or against it.
+4. `Erdos943.erdos_943.variants.rate_of_isSubexponential`: if $C$ and
+   $\ell \mapsto \log b(\ell)$ meet that bound for *every* $A > 0$ (`IsSubexponential`), the
+   term $A$ disappears: $r(n) \le n^{(\tfrac12 \log 5 + o(1)) / \log \log n}$.
+5. `Erdos943.erdos_943.variants.frequently_lower_bound`: for every $\delta > 0$, infinitely many
    $n$ satisfy $r(n) \ge n^{(\log 2 - \delta) / \log \log n}$. No hypothesis. So the conjectured
    bound $r(n) \le n^{o(1)}$ cannot be sharpened to $r(n) \le n^{c / \log \log n}$ with
    $c < \log 2$. We know no source for this bound. Its novelty is unknown.
@@ -94,7 +98,7 @@ representations as a sum of two squares by Thue's lemma, and uses the infinitude
 $p \equiv 1 \pmod 4$ in the strong form of Dirichlet's theorem in Mathlib.
 
 **Provenance.** Adam Haytoumi directed the work. AI agents (Claude, by Anthropic, in Claude
-Code) wrote the Lean code and the proofs of theorems 1, 3 and 4, and adapted the proof of [Hx]
+Code) wrote the Lean code and the proofs of theorems 1, 3, 4 and 5, and adapted the proof of [Hx]
 for theorem 2. No human has independently reviewed the mathematics.
 -/
 
@@ -186,10 +190,19 @@ def TruncatedVojta : Prop :=
 $k = 8 \ell$ and $\eta = 1 / (4 \ell)$ for $\ell \ge 1$, with the constant $C(\ell)$ and an
 exceptional polynomial whose degree in each variable is at most $b(\ell)$. For each $\ell$,
 `TruncatedVojta` gives such a $C(\ell)$ and $b(\ell)$. The theorems that use this hypothesis also
-assume a growth condition on $C$ and $b$. That condition is our own: it is not part of Vojta's
-conjecture. It asks only that the constant not grow exponentially in the number of marks. The
-constant does grow: the Stewart--Tijdeman family of abc triples forces
-$C(\ell) \gg \ell / (\log \ell)^2$. This is a hypothesis, not a theorem. -/
+assume a growth condition on both, namely that $C(\ell)$ and $\log b(\ell)$ stay below
+$e^{A \ell}$ for large $\ell$: for one fixed $A > 0$ in
+`erdos_943.variants.rate_of_truncatedVojtaWith`, and for every $A > 0$ in
+`erdos_943.variants.rate_of_isSubexponential`. That condition is our own: it is not part of
+Vojta's conjecture.
+
+It is a condition on the pair, and a bound on $C$ alone says nothing, because $C$ and $b$ trade
+against each other. Assume `TruncatedVojta` and apply it at $\eta = 1 / (8 \ell)$ in place of
+$1 / (4 \ell)$, with constant $C'$. The spare $(1 / (8 \ell)) \sum_j \log m_j$ absorbs $C'$ once
+$\sum_j \log m_j \ge 8 \ell C'$; below that threshold every $m_j \le e^{8 \ell C'}$, so finitely
+many $t$ remain, and multiplying the exceptional polynomial by $\prod_v (t_1 - v)$ over their
+distinct first coordinates removes those too. So $C$ may always be taken to be $0$, at the price
+of $\log b(\ell)$ of order $\ell C'(\ell)$. This is a hypothesis, not a theorem. -/
 def TruncatedVojtaWith (C : ℕ → ℝ) (b : ℕ → ℕ) : Prop :=
   ∀ ℓ : ℕ, 0 < ℓ → ∃ P : MvPolynomial (Fin (8 * ℓ)) ℚ, P ≠ 0 ∧ (∀ j, P.degreeOf j ≤ b ℓ) ∧
     ∀ t : Fin (8 * ℓ) → ℚ, (∀ j, 0 < t j ∧ t j < 1) → MvPolynomial.eval t P ≠ 0 →
@@ -241,10 +254,12 @@ theorem erdos_943.variants.rate_of_truncatedVojtaWith {C : ℕ → ℝ} {b : ℕ
 /-- **The rate with no leftover constant.** Assume `TruncatedVojtaWith C b` where $C$ and
 $\ell \mapsto \log b(\ell)$ are both `IsSubexponential`. Then
 $$1_A \ast 1_A(n) \le n^{(\tfrac12 \log 5 + o(1)) / \log \log n}.$$
-The $A$ of `rate_of_truncatedVojtaWith` is not a cost of the method. The argument needs
-$C(\ell) < \log n$, and takes $\ell$ as large as that allows, so $A$ is
-$\log \log n / \ell_{\max}(n)$ with $\ell_{\max}(n) = \max\{\ell : C(\ell) < \log n\}$;
-it vanishes exactly when $\log C(\ell) = o(\ell)$. -/
+The $A$ of `rate_of_truncatedVojtaWith` is not a cost of the method. There $A$ is a fixed input,
+and the proof takes $\ell = \lceil \log \log n / (A + \delta / 5) \rceil$. Here, for each target
+$\delta > 0$, that theorem is applied with $A = \delta / 2$, which `IsSubexponential` supplies,
+and with $\delta / 2$ for the remaining error. Then
+$\delta / 2 + \tfrac12 \log 5 + \delta / 2$ gives the exponent $\tfrac12 \log 5 + \delta$, and
+letting $\delta$ tend to $0$ gives the $o(1)$ form. -/
 theorem erdos_943.variants.rate_of_isSubexponential {C : ℕ → ℝ} {b : ℕ → ℕ}
     (h : TruncatedVojtaWith C b) (hC : IsSubexponential C)
     (hb : IsSubexponential fun ℓ => Real.log (b ℓ)) :

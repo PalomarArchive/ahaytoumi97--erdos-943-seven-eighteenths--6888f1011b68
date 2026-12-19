@@ -77,10 +77,19 @@ def TruncatedVojta : Prop :=
 $k = 8 \ell$ and $\eta = 1 / (4 \ell)$ for $\ell \ge 1$, with the constant $C(\ell)$ and an
 exceptional polynomial whose degree in each variable is at most $b(\ell)$. For each $\ell$,
 `TruncatedVojta` gives such a $C(\ell)$ and $b(\ell)$. The theorems that use this hypothesis also
-assume a growth condition on $C$ and $b$. That condition is our own: it is not part of Vojta's
-conjecture. It asks only that the constant not grow exponentially in the number of marks. The
-constant does grow: the Stewart--Tijdeman family of abc triples forces
-$C(\ell) \gg \ell / (\log \ell)^2$. This is a hypothesis, not a theorem. -/
+assume a growth condition on both, namely that $C(\ell)$ and $\log b(\ell)$ stay below
+$e^{A \ell}$ for large $\ell$: for one fixed $A > 0$ in
+`erdos_943.variants.rate_of_truncatedVojtaWith`, and for every $A > 0$ in
+`erdos_943.variants.rate_of_isSubexponential`. That condition is our own: it is not part of
+Vojta's conjecture.
+
+It is a condition on the pair, and a bound on $C$ alone says nothing, because $C$ and $b$ trade
+against each other. Assume `TruncatedVojta` and apply it at $\eta = 1 / (8 \ell)$ in place of
+$1 / (4 \ell)$, with constant $C'$. The spare $(1 / (8 \ell)) \sum_j \log m_j$ absorbs $C'$ once
+$\sum_j \log m_j \ge 8 \ell C'$; below that threshold every $m_j \le e^{8 \ell C'}$, so finitely
+many $t$ remain, and multiplying the exceptional polynomial by $\prod_v (t_1 - v)$ over their
+distinct first coordinates removes those too. So $C$ may always be taken to be $0$, at the price
+of $\log b(\ell)$ of order $\ell C'(\ell)$. This is a hypothesis, not a theorem. -/
 def TruncatedVojtaWith (C : ℕ → ℝ) (b : ℕ → ℕ) : Prop :=
   ∀ ℓ : ℕ, 0 < ℓ → ∃ P : MvPolynomial (Fin (8 * ℓ)) ℚ, P ≠ 0 ∧ (∀ j, P.degreeOf j ≤ b ℓ) ∧
     ∀ t : Fin (8 * ℓ) → ℚ, (∀ j, 0 < t j ∧ t j < 1) → MvPolynomial.eval t P ≠ 0 →

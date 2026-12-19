@@ -10,8 +10,10 @@ project:
     related results. (1) Assuming the truncated Vojta inequality for rational points of
     (P^1)^k marked at 0, 1 and infinity, a special case of Vojta's Conjecture 2.3 (1998), r(n) is
     at most n^(o(1)). This formalizes Theorem A of the AI-generated preprint hexagon:2612.01710.
-    (2) Under a quantitative form of that inequality, whose growth condition on the constants is
-    our own assumption, r(n) <= n^((A + (1/2) log 5 + delta) / log log n) for all large n.
+    (2) Under a quantitative form of that inequality, assuming that the constant C(l) and the
+    logarithm of the exceptional degree, log b(l), both stay below exp(A l) for one fixed
+    A > 0, which is our own assumption, r(n) <= n^((A + (1/2) log 5 + delta) / log log n) for
+    all large n.
     (3) When in addition the constant and the logarithm of the exceptional degree grow
     subexponentially in the number of marks, the term A disappears:
     r(n) <= n^(((1/2) log 5 + o(1)) / log log n). (4) Wigert's
@@ -111,11 +113,15 @@ status:
     Erdos943.erdos_943.variants.rate_of_isSubexponential are conditional on
     Erdos943.TruncatedVojta and Erdos943.TruncatedVojtaWith, which are hypotheses of the theorems,
     not axioms. The growth condition in the two rate theorems is our own assumption. It is not
-    part of Vojta's conjecture and is not known to hold; it asks only that the constant not grow
-    exponentially in the number of marks, and the constant is known to grow, since the
-    Stewart-Tijdeman family of abc triples forces C(l) >> l / (log l)^2. Wigert's bound and the lower bound have no hypotheses. The constants are not computed. Nat.Powerful
-    holds for 0, so r(n) counts (0, n) and (n, 0) when n is powerful; this changes r(n) by at most
-    2. Erdős Problem 943 itself is not formalized as solved. The novelty of the lower bound is
+    part of Vojta's conjecture and is not known to hold. It asks that the constant C(l) and the
+    logarithm of the exceptional degree, log b(l), both stay below exp(A l) for large l: for one
+    fixed A > 0 in rate_of_truncatedVojtaWith, and for every A > 0 in rate_of_isSubexponential.
+    It is a condition on the pair. A bound on C alone says nothing, because C can always be taken
+    to be 0, by applying TruncatedVojta at half the target eta and enlarging the exceptional
+    polynomial to vanish on the finitely many tuples of small height, which moves the cost into
+    b. Wigert's bound and the lower bound have no hypotheses. The constants are not computed.
+    Nat.Powerful holds for 0, so r(n) counts (0, n) and (n, 0) when n is powerful; this changes
+    r(n) by at most 2. Erdős Problem 943 itself is not formalized as solved. The novelty of the lower bound is
     unknown: we made no literature search for it.
   sorry_count: 0
   sorry_in_definitions: 0
