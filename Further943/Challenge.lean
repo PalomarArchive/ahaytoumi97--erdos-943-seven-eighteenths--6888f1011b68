@@ -201,8 +201,11 @@ against each other. Assume `TruncatedVojta` and apply it at $\eta = 1 / (8 \ell)
 $1 / (4 \ell)$, with constant $C'$. The spare $(1 / (8 \ell)) \sum_j \log m_j$ absorbs $C'$ once
 $\sum_j \log m_j \ge 8 \ell C'$; below that threshold every $m_j \le e^{8 \ell C'}$, so finitely
 many $t$ remain, and multiplying the exceptional polynomial by $\prod_v (t_1 - v)$ over their
-distinct first coordinates removes those too. So $C$ may always be taken to be $0$, at the price
-of $\log b(\ell)$ of order $\ell C'(\ell)$. This is a hypothesis, not a theorem. -/
+distinct first coordinates removes those too. So $C$ may always be taken to be $0$. The price is
+in the degree: if the polynomial of that application has degree at most $b'(\ell)$ in each
+variable and $M$ distinct first coordinates are removed, the new bound is $b'(\ell) + M$, with
+$M \le e^{16 \ell C'(\ell)}$. `TruncatedVojta` bounds no degree, so $b'(\ell)$ itself is not
+controlled. This is a hypothesis, not a theorem. -/
 def TruncatedVojtaWith (C : ℕ → ℝ) (b : ℕ → ℕ) : Prop :=
   ∀ ℓ : ℕ, 0 < ℓ → ∃ P : MvPolynomial (Fin (8 * ℓ)) ℚ, P ≠ 0 ∧ (∀ j, P.degreeOf j ≤ b ℓ) ∧
     ∀ t : Fin (8 * ℓ) → ℚ, (∀ j, 0 < t j ∧ t j < 1) → MvPolynomial.eval t P ≠ 0 →
